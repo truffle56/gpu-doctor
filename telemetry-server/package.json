@@ -1,0 +1,30 @@
+{
+  "name": "gpudoctor-telemetry-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WebSocket telemetry server for GPU Doctor: CSV replay (default) or live nvidia-smi (--live)",
+  "main": "dist/index.js",
+  "scripts": {
+    "sync-shared": "node ../scripts/sync-shared.mjs",
+    "prebuild": "npm run sync-shared",
+    "build": "tsc -p tsconfig.json",
+    "pretypecheck": "npm run sync-shared",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prelint": "npm run sync-shared",
+    "lint": "eslint src",
+    "start": "node dist/index.js",
+    "start:live": "node dist/index.js --live",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.10",
+    "@types/ws": "^8.5.14",
+    "eslint": "^9.22.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1"
+  }
+}
