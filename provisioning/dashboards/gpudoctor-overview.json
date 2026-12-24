@@ -1,0 +1,76 @@
+{
+  "uid": "gpudoctor-overview",
+  "title": "GPU Doctor — RTX 2070 Overview",
+  "tags": ["gpudoctor", "gpu", "rtx2070"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "editable": true,
+  "time": {
+    "from": "now-10m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "gpudoctor-live-panel",
+      "title": "Live GPU Telemetry",
+      "gridPos": { "h": 11, "w": 15, "x": 0, "y": 0 },
+      "datasource": {
+        "type": "gpudoctor-stream-datasource",
+        "uid": "gpudoctor-stream"
+      },
+      "options": {
+        "subtitle": "GPU Doctor — Live Telemetry",
+        "yAxisMode": "raw",
+        "showThresholds": true,
+        "tempWarningC": 78,
+        "tempCriticalC": 88,
+        "showLegend": true,
+        "lineWidth": 2
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "mode": "stream",
+          "metrics": ["temp_c", "util_pct", "power_w", "fan_pct"],
+          "operation": "none",
+          "downsampleAgg": "avg",
+          "windowSize": 10,
+          "fault": "none",
+          "intensity": 0.5
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "gpudoctor-health-panel",
+      "title": "GPU Health & Throttle Status",
+      "gridPos": { "h": 11, "w": 9, "x": 15, "y": 0 },
+      "datasource": {
+        "type": "gpudoctor-stream-datasource",
+        "uid": "gpudoctor-stream"
+      },
+      "options": {
+        "displayMode": "full",
+        "tempWarningC": 78,
+        "tempCriticalC": 90,
+        "powerWarningW": 180,
+        "showFormula": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "mode": "stream",
+          "metrics": ["temp_c", "util_pct", "power_w", "fan_pct", "clock_mhz", "throttle_reasons"],
+          "operation": "none",
+          "downsampleAgg": "avg",
+          "windowSize": 10,
+          "fault": "none",
+          "intensity": 0.5
+        }
+      ]
+    }
+  ]
+}
