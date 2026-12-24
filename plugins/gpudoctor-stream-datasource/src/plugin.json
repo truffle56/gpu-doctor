@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "datasource",
+  "name": "GPU Doctor Stream",
+  "id": "gpudoctor-stream-datasource",
+  "metrics": true,
+  "streaming": true,
+  "backend": false,
+  "info": {
+    "keywords": ["datasource", "gpu", "websocket", "telemetry", "gpudoctor"],
+    "description": "Live GPU telemetry over WebSocket, history, operations and synthetic fault controls",
+    "author": {
+      "name": "[YOUR FULL NAME]"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=11.0.0",
+    "plugins": []
+  }
+}
