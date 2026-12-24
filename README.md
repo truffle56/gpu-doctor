@@ -2,6 +2,8 @@
 
 **Developed by Muhammet Salih Coşkun, Fall 2026**
 
+**Demo video (YouTube):** https://youtu.be/OD2nzhyXApI
+
 A frontend-only TypeScript Grafana plugin suite (1 data source + 7 panel plugins + a Node/TypeScript WebSocket telemetry server) that monitors an NVIDIA RTX 2070 GPU in real time and evaluates whether a small browser-side autoencoder can detect GPU faults better or earlier than simple rules and classical statistics.
 
 > **Research question:** *Can a small browser-side autoencoder detect GPU faults better or earlier than simple rules and classical statistics?*
@@ -25,10 +27,36 @@ Only features that are implemented, verified, and working in this repository are
 | **Browser-side AI & evaluation (`AI`)** | `shared/src/ml/` (`features.ts`, `split.ts`, `detectors.ts`, `metrics.ts`, `benchmark.ts`), `shared/scripts/{train-model,run-benchmark}.ts`, `plugins/gpudoctor-ai-panel/`, `plugins/gpudoctor-benchmark-panel/` | View **Browser AI Autoencoder** (score chart, threshold slider, per-feature error bars, **Retrain live** with TensorFlow.js CPU loss curve) and **Detector Benchmark** (4 detectors on identical input, leakage badge, **Run benchmark**, **Export CSV**) |
 | **Automated tests & CI (`Test`)** | `shared/tests/` (46 tests), `plugins/*/src/**/*.test.ts*` (27 tests) = **73 Jest unit tests**, `telemetry-server/scripts/smoke.mjs`, `.github/workflows/ci.yml` | Run `npm test` in `shared/` and each plugin, or view the GitHub Actions workflow `.github/workflows/ci.yml` |
 | **Code quality (`Good code`)** | Strict TypeScript (`strict: true`, zero `any` across all tracked TypeScript files), ESLint `@typescript-eslint/no-explicit-any: error`, shared source-of-truth synced via `scripts/sync-shared.mjs` | Run `npm run typecheck` and `npm run lint` in every package |
-| **Documentation (`Documentation`)** | `README.md`, `STUDY.md`, `docs/DEMO_SCRIPT.md`, `docs/SCREENSHOTS.md`, `dashboards/gpudoctor-overview.json` | Included in repository root, `docs/`, and `dashboards/` |
+| **Documentation (`Documentation`)** | `README.md`, `STUDY.md`, `docs/DEMO_SCRIPT.md`, `docs/SCREENSHOTS.md`, `dashboards/gpudoctor-overview.json`, `screenshots/` | Included in repository root, `docs/`, `dashboards/`, and `screenshots/` |
 | **Public GitHub repo (`GitHub`)** | `https://github.com/truffle56/gpu-doctor` | Browse full commit history and CI workflow on GitHub |
+| **Demo video on YouTube (`YouTube`)** | `https://youtu.be/OD2nzhyXApI` (script in `docs/DEMO_SCRIPT.md`) | Watch the 100-second live walkthrough on YouTube |
 
-*(Not claimed here: Superset track is not used; demo video / YouTube link and final Moodle screenshots are prepared via `docs/DEMO_SCRIPT.md` and `docs/SCREENSHOTS.md` for recording and submission.)*
+*(Not claimed here: Superset track is not used.)*
+
+---
+
+## Screenshots
+
+### Live Telemetry & GPU Health Panels
+![Live GPU Telemetry and GPU Health & Throttle Status](screenshots/01-live-and-health.png)
+
+### Browser AI Autoencoder & Detector Benchmark
+![Browser AI Autoencoder and Detector Benchmark](screenshots/02-ai-and-benchmark.png)
+
+### Fault Event Timeline, Correlation Heatmap & Power Efficiency
+![Fault Event Timeline, Correlation Heatmap, and Power vs. Utilisation Efficiency](screenshots/03-faultlog-corr-eff.png)
+
+### Data Source Configuration & Live WebSocket Health Check
+![GPU Doctor Stream Data Source ConfigEditor and Save & Test](screenshots/04-datasource-config.png)
+
+### Query Editor & Panel Options
+![QueryEditor and Live Panel Options](screenshots/05-query-editor-and-options.png)
+
+### Live Browser Retraining (TensorFlow.js CPU)
+![Browser AI Autoencoder Live Retrain](screenshots/06-ai-retrain-live.png)
+
+### Grafana Light Theme Support
+![GPU Doctor Overview in Grafana Light Theme](screenshots/07-light-theme.png)
 
 ---
 
