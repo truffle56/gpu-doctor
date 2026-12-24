@@ -32,7 +32,7 @@ npm run start:live -- --port 8787
 
 ---
 
-## Implemented Plugins (Phases 1–4)
+## Implemented Plugins (All 8 Plugins)
 
 | Plugin ID | Type | Description |
 |---|---|---|
@@ -41,8 +41,9 @@ npm run start:live -- --port 8787
 | `gpudoctor-health-panel` | Panel | Health gauge (0–100) with documented formula, decoded NVIDIA `clocks_event_reasons.active` bitmask, clickable sensor cards with sparklines, full/compact modes |
 | `gpudoctor-ai-panel` | Panel | Browser-side TensorFlow.js (CPU backend) 6-8-3-8-6 autoencoder, anomaly score timeline, threshold slider, per-sensor error bars, live retrain button with loss curve |
 | `gpudoctor-benchmark-panel` | Panel | Side-by-side comparison of all 4 detectors, leakage check badge, live **Run benchmark** button, **Export CSV** |
-
-*(Note: additional polish panels listed in the blueprint are not yet implemented and are not claimed here.)*
+| `gpudoctor-faultlog-panel` | Panel | Swimlane timeline and chronological log of synthetic injected faults and detector anomaly episodes |
+| `gpudoctor-correlation-panel` | Panel | Live Pearson correlation heatmap across GPU sensors (and optional 30 s temp slope) with pair inspection |
+| `gpudoctor-efficiency-panel` | Panel | Power (W) vs. utilisation (%) scatter plot with OLS linear trend (`R²`) and temperature/fault coloring |
 
 ---
 
@@ -56,7 +57,7 @@ All recordings come from a **single NVIDIA RTX 2070 GPU** sampled at ~1 Hz via `
 | Evaluation (Test) | `data/normal_test.csv` | 2,735 | 1 | `2026/12/24 17:04:10.040` – `17:51:26.033` | **93.0%** (`2,543 / 2,735`) | **7.0%** (`192 / 2,735`) |
 
 Important caveats observed in the recordings:
-- **Distribution shift (video playback & load mix):** **Video playback is absent from `data/normal_train.csv`**, which only contains desktop idle, sustained gaming, and cooldown in a roughly 50/50 low/high-load split (`50.5%` low-load). By contrast, `data/normal_test.csv` is **`93.0%` low-load** (`2,543 / 2,735` rows, including idle, video playback, and cooldown) and only `7.0%` high-load (`192 / 2,735` rows). This regime shift directly affects low-load false positive rates and synthetic fault recall.
+- **Distribution shift & recording length:** The test recording (`data/normal_test.csv`, 47 min, `2,735` valid rows) ran much longer than planned, mostly at low load (`93.0%` low-load `util_pct < 50%` vs. `50.5%` in `data/normal_train.csv`). Video playback is absent from `data/normal_train.csv` (which contains only desktop idle, sustained gaming, and cooldown); however, because the high/low-load split is defined strictly by utilisation (`util_pct >= 50%`) and no per-row activity labels were recorded, low-load false positives cannot be attributed to video playback — video playback is noted only as one possible cause, not an established finding.
 - **Sensor quirks preserved:** `fan_pct` exceeds 100 (up to 111) under load and briefly drops to `0` while hot; those rows are never clipped or rejected.
 - **Throttle bitmask:** `throttle_reasons` values `0x4` (SW Power Cap) and `0x4C` occur routinely during normal gaming on this GPU and are treated as informational status flags, never as anomaly or fault labels.
 - **Synthetic faults:** All evaluated faults (`power_spike`, `thermal_creep`, `fan_stall`, `power_temp_high_util_low`) are synthetic perturbations injected into `data/normal_test.csv`, not hardware failures.
@@ -126,4 +127,4 @@ Evaluated on the unmodified, fault-free `data/normal_test.csv` (`192` high-load 
 | Mahalanobis distance | 0.00% (`0 / 192`) | 0.55% (`14 / 2,543`) | 0.51% (`14 / 2,735`) |
 | Autoencoder (6-8-3-8-6) | 0.00% (`0 / 192`) | 0.98% (`25 / 2,543`) | 0.91% (`25 / 2,735`) |
 
-**Key takeaway:** Every global detector (`Static limits`, `Mahalanobis`, `Autoencoder`) achieved `0.00%` FPR during high-load gaming (`0 / 192`), and **all** of their clean-test false positives occurred during low-load periods (`util_pct < 50%`) where video playback and idle/cooldown variations absent from `normal_train.csv` appear. Meanwhile, `Rolling z-score` triggered most strongly during high-load transitions (`6.77%` high-load FPR, `3.58%` low-load FPR). Overall, classical **Mahalanobis distance** (`63.4%` F1, `0.51%` clean-test FPR, `40/40` detected) is substantially more effective than the small browser autoencoder (`3.5%` F1, `0.91%` clean-test FPR, `11/40` detected) on this dataset.
+**Key takeaway:** Every global detector (`Static limits`, `Mahalanobis`, `Autoencoder`) achieved `0.00%` FPR during high-load periods (`0 / 192`), and **all** of their clean-test false positives occurred during low-load periods (`util_pct < 50%`). Because the split is by utilisation only and no activity labels exist, those low-load false positives cannot be attributed to video playback — unrepresented low-load states (possibly including video playback, which is absent from training) are a plausible cause, not a confirmed finding. Meanwhile, `Rolling z-score` triggered most strongly during high-load transitions (`6.77%` high-load FPR, `3.58%` low-load FPR). Overall, classical **Mahalanobis distance** (`63.4%` F1, `0.51%` clean-test FPR, `40/40` detected) is substantially more effective than the small browser autoencoder (`3.5%` F1, `0.91%` clean-test FPR, `11/40` detected) on this dataset.
