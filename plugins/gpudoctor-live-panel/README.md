@@ -2,4 +2,4 @@
 
 Primary Grafana panel plugin for GPU Doctor.
 
-Developed by [YOUR FULL NAME], Fall 2026
+Developed by Muhammet Salih Coşkun, Fall 2026

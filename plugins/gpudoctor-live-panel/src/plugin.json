@@ -7,7 +7,7 @@
     "keywords": ["panel", "gpu", "telemetry", "gpudoctor"],
     "description": "Live GPU telemetry panel for GPU Doctor",
     "author": {
-      "name": "[YOUR FULL NAME]"
+      "name": "Muhammet Salih Coşkun"
     },
     "logos": {
       "small": "img/logo.svg",

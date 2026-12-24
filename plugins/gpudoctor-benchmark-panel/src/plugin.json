@@ -7,7 +7,7 @@
     "keywords": ["panel", "gpu", "benchmark", "evaluation", "gpudoctor"],
     "description": "Side-by-side comparison of all 4 anomaly detectors with Run button and CSV export",
     "author": {
-      "name": "[YOUR FULL NAME]"
+      "name": "Muhammet Salih Coşkun"
     },
     "logos": {
       "small": "img/logo.svg",

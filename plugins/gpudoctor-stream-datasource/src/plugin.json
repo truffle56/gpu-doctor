@@ -10,7 +10,7 @@
     "keywords": ["datasource", "gpu", "websocket", "telemetry", "gpudoctor"],
     "description": "Live GPU telemetry over WebSocket, history, operations and synthetic fault controls",
     "author": {
-      "name": "[YOUR FULL NAME]"
+      "name": "Muhammet Salih Coşkun"
     },
     "logos": {
       "small": "img/logo.svg",

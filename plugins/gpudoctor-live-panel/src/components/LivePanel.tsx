@@ -6,7 +6,7 @@ import { extractChartData, formatValue, latestValue } from '../data';
 import { LivePanelOptions } from '../types';
 import { LiveChart } from './LiveChart';
 
-export const STUDENT_NAME_LINE = 'Developed by [YOUR FULL NAME], Fall 2026';
+export const STUDENT_NAME_LINE = 'Developed by Muhammet Salih Coşkun, Fall 2026';
 
 export const LivePanel: React.FC<PanelProps<LivePanelOptions>> = ({ data, options, width, height }) => {
   const theme = useTheme2();

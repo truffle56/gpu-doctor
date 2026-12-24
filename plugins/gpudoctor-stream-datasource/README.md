@@ -8,4 +8,4 @@ telemetry server over WebSocket (default `ws://localhost:8787`).
 - Operations: none, moving average, downsample (avg/min/max), rate of change.
 - Synthetic fault injection (type and intensity) is applied by the server per connection.
 
-Developed by [YOUR FULL NAME], Fall 2026
+Developed by Muhammet Salih Coşkun, Fall 2026

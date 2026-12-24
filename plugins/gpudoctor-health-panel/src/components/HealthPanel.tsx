@@ -12,7 +12,7 @@ import {
 import { HealthPanelOptions, SensorStats } from '../types';
 import { HealthGauge } from './HealthGauge';
 
-export const STUDENT_NAME_LINE = 'Developed by [YOUR FULL NAME], Fall 2026';
+export const STUDENT_NAME_LINE = 'Developed by Muhammet Salih Coşkun, Fall 2026';
 
 const Sparkline: React.FC<{ values: readonly number[]; color: string }> = ({ values, color }) => {
   if (values.length < 2) {

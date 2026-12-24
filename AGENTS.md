@@ -1,7 +1,7 @@
 # GPU Doctor: project blueprint and agent rules
 
-Student name (show it exactly like this): **[YOUR FULL NAME]**
-Name line: `Developed by [YOUR FULL NAME], Fall 2026`
+Student name (show it exactly like this): **Muhammet Salih Coşkun**
+Name line: `Developed by Muhammet Salih Coşkun, Fall 2026`
 
 ## 1. What we are building
 A Grafana plugin suite that monitors an NVIDIA RTX 2070 live and detects abnormal GPU behaviour with AI running in the browser.

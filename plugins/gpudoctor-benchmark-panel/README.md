@@ -5,4 +5,4 @@ Includes a **Run benchmark** button (executes live in the browser against the qu
 
 All benchmark faults are synthetic and recordings come from a single NVIDIA RTX 2070 GPU.
 
-Developed by [YOUR FULL NAME], Fall 2026
+Developed by Muhammet Salih Coşkun, Fall 2026

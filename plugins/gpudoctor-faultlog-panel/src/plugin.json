@@ -7,7 +7,7 @@
     "keywords": ["panel", "gpu", "faults", "timeline", "log", "gpudoctor"],
     "description": "Timeline and event log of injected and detected GPU anomaly episodes",
     "author": {
-      "name": "[YOUR FULL NAME]"
+      "name": "Muhammet Salih Coşkun"
     },
     "logos": {
       "small": "img/logo.svg",

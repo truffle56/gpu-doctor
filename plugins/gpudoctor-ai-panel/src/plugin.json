@@ -7,7 +7,7 @@
     "keywords": ["panel", "gpu", "ai", "autoencoder", "tfjs", "gpudoctor"],
     "description": "Browser-side TensorFlow.js 6-8-3-8-6 autoencoder anomaly detection with live retraining",
     "author": {
-      "name": "[YOUR FULL NAME]"
+      "name": "Muhammet Salih Coşkun"
     },
     "logos": {
       "small": "img/logo.svg",
