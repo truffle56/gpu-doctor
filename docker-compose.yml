@@ -9,7 +9,7 @@ services:
     volumes:
       - ./data:/app/data:ro
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8787/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/health"]
       interval: 5s
       timeout: 3s
       retries: 10
