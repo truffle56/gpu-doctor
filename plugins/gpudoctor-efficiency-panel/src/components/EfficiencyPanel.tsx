@@ -41,7 +41,7 @@ export const EfficiencyPanel: React.FC<PanelProps<EfficiencyOptions>> = ({ data,
   `;
 
   const svgW = Math.max(160, width - 24);
-  const svgH = Math.max(100, height - 86);
+  const svgH = Math.max(90, height - 102);
   const plotW = Math.max(40, svgW - PAD.left - PAD.right);
   const plotH = Math.max(40, svgH - PAD.top - PAD.bottom);
 
@@ -178,11 +178,13 @@ export const EfficiencyPanel: React.FC<PanelProps<EfficiencyOptions>> = ({ data,
         style={{
           marginTop: 'auto',
           paddingTop: 2,
+          flexShrink: 0,
           fontSize: 11,
           color: theme.colors.text.secondary,
           display: 'flex',
+          flexWrap: 'wrap',
           justifyContent: 'space-between',
-          gap: 8,
+          gap: 6,
         }}
       >
         <span>{NAME_LINE}</span>

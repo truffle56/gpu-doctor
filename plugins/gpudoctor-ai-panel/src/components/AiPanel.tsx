@@ -44,7 +44,7 @@ const ScoreTimeline: React.FC<{
   const thY = yFor(threshold);
 
   return (
-    <svg width={width} height={height} style={{ display: 'block' }} data-testid="ai-score-chart">
+    <svg width={width} height={height} style={{ display: 'block', flexShrink: 0 }} data-testid="ai-score-chart">
       <line x1={padL} x2={padL + plotW} y1={padT} y2={padT} stroke={borderColor} strokeDasharray="2 3" />
       <line x1={padL} x2={padL + plotW} y1={padT + plotH} y2={padT + plotH} stroke={borderColor} />
       <text x={padL - 4} y={padT + 8} textAnchor="end" fontSize={9} fill={textColor}>
@@ -93,7 +93,7 @@ const LossCurve: React.FC<{
   const last = lossHistory[lossHistory.length - 1];
 
   return (
-    <svg width={width} height={height} style={{ display: 'block' }} data-testid="ai-loss-curve">
+    <svg width={width} height={height} style={{ display: 'block', flexShrink: 0 }} data-testid="ai-loss-curve">
       <line x1={padL} x2={padL + plotW} y1={padT + plotH} y2={padT + plotH} stroke={borderColor} />
       <text x={padL - 4} y={padT + 8} textAnchor="end" fontSize={9} fill={textColor}>
         {maxL.toFixed(2)}
@@ -174,7 +174,7 @@ export const AiPanel: React.FC<PanelProps<AiPanelOptions>> = ({ data, options, w
   const errorMessage =
     data.error?.message ?? data.errors?.map((e) => e.message).filter(Boolean).join('; ') ?? null;
 
-  const chartW = Math.max(160, width - 24);
+  const chartW = Math.max(140, width - 40);
   const lossPoints = liveLoss ?? activeModel.lossHistory;
 
   const containerClass = css`
@@ -182,12 +182,13 @@ export const AiPanel: React.FC<PanelProps<AiPanelOptions>> = ({ data, options, w
     height: ${height}px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: 6px;
+    padding: 8px 12px;
     background: ${theme.colors.background.primary};
     color: ${theme.colors.text.primary};
     box-sizing: border-box;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
   `;
 
   const btnClass = css`

@@ -16,7 +16,7 @@
       "id": 1,
       "type": "gpudoctor-live-panel",
       "title": "Live GPU Telemetry",
-      "gridPos": { "h": 11, "w": 15, "x": 0, "y": 0 },
+      "gridPos": { "h": 12, "w": 15, "x": 0, "y": 0 },
       "datasource": { "type": "gpudoctor-stream-datasource", "uid": "gpudoctor-stream" },
       "options": {
         "subtitle": "GPU Doctor — Live Telemetry",
@@ -44,7 +44,7 @@
       "id": 2,
       "type": "gpudoctor-health-panel",
       "title": "GPU Health & Throttle Status",
-      "gridPos": { "h": 11, "w": 9, "x": 15, "y": 0 },
+      "gridPos": { "h": 12, "w": 9, "x": 15, "y": 0 },
       "datasource": { "type": "gpudoctor-stream-datasource", "uid": "gpudoctor-stream" },
       "options": {
         "displayMode": "full",
@@ -70,7 +70,7 @@
       "id": 3,
       "type": "gpudoctor-ai-panel",
       "title": "Browser AI Autoencoder (6-8-3-8-6)",
-      "gridPos": { "h": 13, "w": 12, "x": 0, "y": 11 },
+      "gridPos": { "h": 16, "w": 12, "x": 0, "y": 12 },
       "datasource": { "type": "gpudoctor-stream-datasource", "uid": "gpudoctor-stream" },
       "options": {
         "retrainEpochs": 40,
@@ -95,7 +95,7 @@
       "id": 4,
       "type": "gpudoctor-benchmark-panel",
       "title": "Detector Benchmark (Synthetic Faults)",
-      "gridPos": { "h": 13, "w": 12, "x": 12, "y": 11 },
+      "gridPos": { "h": 16, "w": 12, "x": 12, "y": 12 },
       "datasource": { "type": "gpudoctor-stream-datasource", "uid": "gpudoctor-stream" },
       "options": {
         "viewMode": "all",
@@ -120,7 +120,7 @@
       "id": 5,
       "type": "gpudoctor-faultlog-panel",
       "title": "Fault & Anomaly Event Timeline",
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 24 },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 28 },
       "datasource": { "type": "gpudoctor-stream-datasource", "uid": "gpudoctor-stream" },
       "options": {
         "detectorFilter": "all",
@@ -144,7 +144,7 @@
       "id": 6,
       "type": "gpudoctor-correlation-panel",
       "title": "Sensor Correlation Heatmap",
-      "gridPos": { "h": 11, "w": 12, "x": 0, "y": 34 },
+      "gridPos": { "h": 13, "w": 12, "x": 0, "y": 40 },
       "datasource": { "type": "gpudoctor-stream-datasource", "uid": "gpudoctor-stream" },
       "options": {
         "includeSlope": true,
@@ -168,7 +168,7 @@
       "id": 7,
       "type": "gpudoctor-efficiency-panel",
       "title": "Power vs. Utilisation Efficiency",
-      "gridPos": { "h": 11, "w": 12, "x": 12, "y": 34 },
+      "gridPos": { "h": 13, "w": 12, "x": 12, "y": 40 },
       "datasource": { "type": "gpudoctor-stream-datasource", "uid": "gpudoctor-stream" },
       "options": {
         "showTrendLine": true,

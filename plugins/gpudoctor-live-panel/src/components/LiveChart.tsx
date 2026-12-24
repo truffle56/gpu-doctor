@@ -146,6 +146,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
   };
 
   const handleMouseDown = (e: React.MouseEvent<SVGSVGElement>): void => {
+    e.preventDefault();
     const x = clientToPlotX(e.clientX);
     setDragStartX(x);
     setDragCurrentX(x);
@@ -261,7 +262,7 @@ export const LiveChart: React.FC<LiveChartProps> = ({
             key={i}
             x={xForTime(t)}
             y={PAD.top + plotH + 16}
-            textAnchor="middle"
+            textAnchor={i === 0 ? 'start' : i === xTicks.length - 1 ? 'end' : 'middle'}
             fontSize={10}
             fill={theme.colors.text.secondary}
           >

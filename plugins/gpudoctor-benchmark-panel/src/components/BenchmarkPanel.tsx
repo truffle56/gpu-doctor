@@ -230,7 +230,7 @@ export const BenchmarkPanel: React.FC<PanelProps<BenchmarkPanelOptions>> = ({ da
           No benchmark rows match the current filter.
         </div>
       ) : (
-        <div style={{ flex: 1, overflow: 'auto' }}>
+        <div style={{ flex: 1, minHeight: 160, overflow: 'auto' }}>
           <table className={tableClass} data-testid="benchmark-table">
             <thead>
               <tr>

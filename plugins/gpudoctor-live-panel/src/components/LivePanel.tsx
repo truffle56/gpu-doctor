@@ -34,10 +34,15 @@ export const LivePanel: React.FC<PanelProps<LivePanelOptions>> = ({ data, option
   const errorMessage =
     data.error?.message ?? data.errors?.map((e) => e.message).filter(Boolean).join('; ') ?? null;
 
-  const headerH = 28;
+  const headerH = 26;
   const footerH = 20;
-  const legendH = options.showLegend && extracted.series.length > 0 ? (width < 420 ? 54 : 34) : 0;
-  const chartH = Math.max(80, height - headerH - footerH - legendH - 16);
+  const legendH =
+    options.showLegend !== false && extracted.series.length > 0
+      ? width < 680 || extracted.series.length >= 4
+        ? 58
+        : 32
+      : 0;
+  const chartH = Math.max(80, height - headerH - footerH - legendH - 22);
   const chartW = Math.max(120, width - 16);
 
   const containerClass = css`
@@ -50,6 +55,7 @@ export const LivePanel: React.FC<PanelProps<LivePanelOptions>> = ({ data, option
     color: ${theme.colors.text.primary};
     box-sizing: border-box;
     overflow: hidden;
+    user-select: none;
   `;
 
   const headerClass = css`
@@ -180,11 +186,14 @@ export const LivePanel: React.FC<PanelProps<LivePanelOptions>> = ({ data, option
       <div
         style={{
           marginTop: 'auto',
-          paddingTop: 2,
+          paddingTop: 4,
+          flexShrink: 0,
           fontSize: 11,
           color: theme.colors.text.secondary,
           display: 'flex',
+          flexWrap: 'wrap',
           justifyContent: 'space-between',
+          gap: 6,
           alignItems: 'center',
         }}
       >
