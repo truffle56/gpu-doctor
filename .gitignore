@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build outputs (plugins are built in multi-stage Dockerfile)
+dist/
+**/dist/
+build/
+coverage/
+.nyc_output/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Test artifacts
+playwright-report/
+test-results/
