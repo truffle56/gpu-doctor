@@ -1,0 +1,293 @@
+{
+    "editable":  true,
+    "id":  null,
+    "panels":  [
+                   {
+                       "datasource":  {
+                                          "type":  "gpudoctor-stream-datasource",
+                                          "uid":  "gpudoctor-stream"
+                                      },
+                       "gridPos":  {
+                                       "h":  12,
+                                       "w":  15,
+                                       "x":  0,
+                                       "y":  0
+                                   },
+                       "id":  1,
+                       "options":  {
+                                       "lineWidth":  2,
+                                       "showLegend":  true,
+                                       "showThresholds":  true,
+                                       "subtitle":  "GPU Doctor â Live Telemetry",
+                                       "tempCriticalC":  88,
+                                       "tempWarningC":  78,
+                                       "yAxisMode":  "raw"
+                                   },
+                       "targets":  [
+                                       {
+                                           "downsampleAgg":  "avg",
+                                           "fault":  "none",
+                                           "intensity":  0.5,
+                                           "metrics":  [
+                                                           "temp_c",
+                                                           "util_pct",
+                                                           "power_w",
+                                                           "fan_pct"
+                                                       ],
+                                           "mode":  "stream",
+                                           "operation":  "none",
+                                           "refId":  "A",
+                                           "windowSize":  10
+                                       }
+                                   ],
+                       "title":  "Live GPU Telemetry",
+                       "type":  "gpudoctor-live-panel"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "gpudoctor-stream-datasource",
+                                          "uid":  "gpudoctor-stream"
+                                      },
+                       "gridPos":  {
+                                       "h":  12,
+                                       "w":  9,
+                                       "x":  15,
+                                       "y":  0
+                                   },
+                       "id":  2,
+                       "options":  {
+                                       "displayMode":  "full",
+                                       "powerWarningW":  180,
+                                       "showFormula":  true,
+                                       "tempCriticalC":  90,
+                                       "tempWarningC":  78
+                                   },
+                       "targets":  [
+                                       {
+                                           "downsampleAgg":  "avg",
+                                           "fault":  "none",
+                                           "intensity":  0.5,
+                                           "metrics":  [
+                                                           "temp_c",
+                                                           "util_pct",
+                                                           "power_w",
+                                                           "fan_pct",
+                                                           "clock_mhz",
+                                                           "throttle_reasons"
+                                                       ],
+                                           "mode":  "stream",
+                                           "operation":  "none",
+                                           "refId":  "A",
+                                           "windowSize":  10
+                                       }
+                                   ],
+                       "title":  "GPU Health \u0026 Throttle Status",
+                       "type":  "gpudoctor-health-panel"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "gpudoctor-stream-datasource",
+                                          "uid":  "gpudoctor-stream"
+                                      },
+                       "gridPos":  {
+                                       "h":  16,
+                                       "w":  12,
+                                       "x":  0,
+                                       "y":  12
+                                   },
+                       "id":  3,
+                       "options":  {
+                                       "learningRate":  0.01,
+                                       "retrainEpochs":  40,
+                                       "showLossCurve":  true,
+                                       "showPerSensorErrors":  true
+                                   },
+                       "targets":  [
+                                       {
+                                           "downsampleAgg":  "avg",
+                                           "fault":  "none",
+                                           "intensity":  0.5,
+                                           "metrics":  [
+                                                           "temp_c",
+                                                           "util_pct",
+                                                           "power_w",
+                                                           "fan_pct",
+                                                           "clock_mhz"
+                                                       ],
+                                           "mode":  "stream",
+                                           "operation":  "none",
+                                           "refId":  "A",
+                                           "windowSize":  10
+                                       }
+                                   ],
+                       "title":  "Browser AI Autoencoder (6-8-3-8-6)",
+                       "type":  "gpudoctor-ai-panel"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "gpudoctor-stream-datasource",
+                                          "uid":  "gpudoctor-stream"
+                                      },
+                       "gridPos":  {
+                                       "h":  16,
+                                       "w":  12,
+                                       "x":  12,
+                                       "y":  12
+                                   },
+                       "id":  4,
+                       "options":  {
+                                       "faultIntensity":  1.0,
+                                       "onsetCount":  10,
+                                       "seed":  2026,
+                                       "viewMode":  "all"
+                                   },
+                       "targets":  [
+                                       {
+                                           "downsampleAgg":  "avg",
+                                           "fault":  "none",
+                                           "intensity":  0.5,
+                                           "metrics":  [
+                                                           "temp_c",
+                                                           "util_pct",
+                                                           "power_w",
+                                                           "fan_pct",
+                                                           "clock_mhz"
+                                                       ],
+                                           "mode":  "history",
+                                           "operation":  "none",
+                                           "refId":  "A",
+                                           "windowSize":  10
+                                       }
+                                   ],
+                       "title":  "Detector Benchmark (Synthetic Faults)",
+                       "type":  "gpudoctor-benchmark-panel"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "gpudoctor-stream-datasource",
+                                          "uid":  "gpudoctor-stream"
+                                      },
+                       "gridPos":  {
+                                       "h":  12,
+                                       "w":  24,
+                                       "x":  0,
+                                       "y":  28
+                                   },
+                       "id":  5,
+                       "options":  {
+                                       "detectorFilter":  "all",
+                                       "maxRows":  25,
+                                       "minEpisodeSamples":  1
+                                   },
+                       "targets":  [
+                                       {
+                                           "downsampleAgg":  "avg",
+                                           "fault":  "power_spike",
+                                           "intensity":  1.0,
+                                           "metrics":  [
+                                                           "temp_c",
+                                                           "util_pct",
+                                                           "power_w",
+                                                           "fan_pct",
+                                                           "clock_mhz"
+                                                       ],
+                                           "mode":  "history",
+                                           "operation":  "none",
+                                           "refId":  "A",
+                                           "windowSize":  10
+                                       }
+                                   ],
+                       "title":  "Fault \u0026 Anomaly Event Timeline",
+                       "type":  "gpudoctor-faultlog-panel"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "gpudoctor-stream-datasource",
+                                          "uid":  "gpudoctor-stream"
+                                      },
+                       "gridPos":  {
+                                       "h":  13,
+                                       "w":  12,
+                                       "x":  0,
+                                       "y":  40
+                                   },
+                       "id":  6,
+                       "options":  {
+                                       "highlightThreshold":  0.7,
+                                       "includeSlope":  true,
+                                       "showValues":  true
+                                   },
+                       "targets":  [
+                                       {
+                                           "downsampleAgg":  "avg",
+                                           "fault":  "none",
+                                           "intensity":  0.5,
+                                           "metrics":  [
+                                                           "temp_c",
+                                                           "util_pct",
+                                                           "power_w",
+                                                           "fan_pct",
+                                                           "clock_mhz"
+                                                       ],
+                                           "mode":  "history",
+                                           "operation":  "none",
+                                           "refId":  "A",
+                                           "windowSize":  10
+                                       }
+                                   ],
+                       "title":  "Sensor Correlation Heatmap",
+                       "type":  "gpudoctor-correlation-panel"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "gpudoctor-stream-datasource",
+                                          "uid":  "gpudoctor-stream"
+                                      },
+                       "gridPos":  {
+                                       "h":  13,
+                                       "w":  12,
+                                       "x":  12,
+                                       "y":  40
+                                   },
+                       "id":  7,
+                       "options":  {
+                                       "colorBy":  "temperature",
+                                       "pointRadius":  3.5,
+                                       "showTrendLine":  true
+                                   },
+                       "targets":  [
+                                       {
+                                           "downsampleAgg":  "avg",
+                                           "fault":  "none",
+                                           "intensity":  0.5,
+                                           "metrics":  [
+                                                           "temp_c",
+                                                           "util_pct",
+                                                           "power_w"
+                                                       ],
+                                           "mode":  "history",
+                                           "operation":  "none",
+                                           "refId":  "A",
+                                           "windowSize":  10
+                                       }
+                                   ],
+                       "title":  "Power vs. Utilisation Efficiency",
+                       "type":  "gpudoctor-efficiency-panel"
+                   }
+               ],
+    "refresh":  "",
+    "schemaVersion":  39,
+    "tags":  [
+                 "gpudoctor",
+                 "gpu",
+                 "rtx2070"
+             ],
+    "time":  {
+                 "from":  "now-10m",
+                 "to":  "now"
+             },
+    "timezone":  "browser",
+    "title":  "GPU Doctor â RTX 2070 Overview",
+    "uid":  "gpudoctor-overview",
+    "version":  1
+}

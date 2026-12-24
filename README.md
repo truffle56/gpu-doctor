@@ -1,97 +1,164 @@
 # GPU Doctor
 
-**Developed by [YOUR FULL NAME], Fall 2026**
+**Developed by Muhammet Salih Coşkun, Fall 2026**
 
-A frontend-only TypeScript Grafana plugin suite that monitors an NVIDIA RTX 2070 GPU in real time over WebSocket and evaluates whether a small browser-side autoencoder can detect GPU faults better or earlier than simple rules and classical statistics.
+A frontend-only TypeScript Grafana plugin suite (1 data source + 7 panel plugins + a Node/TypeScript WebSocket telemetry server) that monitors an NVIDIA RTX 2070 GPU in real time and evaluates whether a small browser-side autoencoder can detect GPU faults better or earlier than simple rules and classical statistics.
 
 > **Research question:** *Can a small browser-side autoencoder detect GPU faults better or earlier than simple rules and classical statistics?*
-> **Short answer (from our reproducible evaluation below): No.** On this single-GPU dataset with identical 99th-percentile threshold calibration, classical **Mahalanobis distance** outperforms the 6-8-3-8-6 TensorFlow.js autoencoder across every synthetic fault on F1, precision, recall, and false positive rate.
+> **Honest answer:** **No.** On this single-GPU dataset with identical 99th-percentile threshold calibration, classical **Mahalanobis distance** (`63.4%` F1, `0.51%` clean-test FPR, `40/40` fault runs detected) outperforms the `6-8-3-8-6` TensorFlow.js autoencoder (`3.5%` F1, `0.91%` clean-test FPR, `11/40` detected) across every synthetic fault.
 
 ---
 
-## Quick Start (Docker only)
+## Claimed Bonuses (Per `REQUIREMENTS.md`)
 
-On a fresh clone, nothing besides Docker is required:
+Only features that are implemented, verified, and working in this repository are listed below.
+
+| Requirement / Bonus | Where in the code | How to see it |
+|---|---|---|
+| **Mandatory: Plugin loads + student name visible (90%)** | `plugins/gpudoctor-live-panel/` (`LivePanel.tsx`), `shared/src/branding.ts`, and all 7 other plugins | Run `docker compose up --build -d`, open `http://localhost:3000/d/gpudoctor-overview`; every panel and both datasource editors display `Developed by Muhammet Salih Coşkun, Fall 2026` |
+| **Data source plugin (`Datasource add`)** | `plugins/gpudoctor-stream-datasource/` (`datasource.ts`, `ConfigEditor.tsx`, `QueryEditor.tsx`, `frames.ts`) | Open `http://localhost:3000/connections/datasources/edit/gpudoctor-stream` and click **Save & test** |
+| **Data source operations (`Datasource ops`)** | `shared/src/operations.ts`, `plugins/gpudoctor-stream-datasource/src/query.ts`, `QueryEditor.tsx` | Open any panel's **Edit** view (`?editPanel=1`) and switch Mode (`Stream`/`History`), Metrics, Operation (`None`, `Moving average`, `Downsample` `avg`/`min`/`max`, `Rate of change`), Window, and Synthetic Fault / Intensity |
+| **Data source usage (`Datasource usage`)** | `provisioning/datasources/gpudoctor.yml`, `provisioning/dashboards/gpudoctor-overview.json` | All 7 panels on the provisioned overview dashboard query the provisioned default `GPU Doctor Stream` datasource |
+| **WebSocket live data (`WebSocket`)** | `telemetry-server/src/server.ts`, `replaySource.ts`, `liveSource.ts`; `plugins/gpudoctor-stream-datasource/src/connection.ts` | Live samples stream over `ws://localhost:8787` (CSV replay by default, `--live` `nvidia-smi` on host) with real ping/pong health check, exponential-backoff reconnect, and socket cleanup on unsubscribe |
+| **Panel features & interactivity (`Panel ops`)** | `plugins/gpudoctor-live-panel/src/components/LiveChart.tsx`, `LivePanel.tsx`, plus all 6 additional panels | Hover tooltips, drag-to-zoom + Reset zoom, legend toggles, threshold lines, raw vs. 0–100% scale, clickable sensor cards + sparklines, live threshold slider, live browser retrain, live benchmark runner + CSV export, clickable correlation cells, OLS scatter tooltip |
+| **6 additional panels (`Additional panel` × 6)** | `plugins/gpudoctor-{health,ai,benchmark,faultlog,correlation,efficiency}-panel/` | All 7 panels load on `/d/gpudoctor-overview` and are registered in `GET /api/plugins/<id>/settings` |
+| **Browser-side AI & evaluation (`AI`)** | `shared/src/ml/` (`features.ts`, `split.ts`, `detectors.ts`, `metrics.ts`, `benchmark.ts`), `shared/scripts/{train-model,run-benchmark}.ts`, `plugins/gpudoctor-ai-panel/`, `plugins/gpudoctor-benchmark-panel/` | View **Browser AI Autoencoder** (score chart, threshold slider, per-feature error bars, **Retrain live** with TensorFlow.js CPU loss curve) and **Detector Benchmark** (4 detectors on identical input, leakage badge, **Run benchmark**, **Export CSV**) |
+| **Automated tests & CI (`Test`)** | `shared/tests/` (46 tests), `plugins/*/src/**/*.test.ts*` (27 tests) = **73 Jest unit tests**, `telemetry-server/scripts/smoke.mjs`, `.github/workflows/ci.yml` | Run `npm test` in `shared/` and each plugin, or view the GitHub Actions workflow `.github/workflows/ci.yml` |
+| **Code quality (`Good code`)** | Strict TypeScript (`strict: true`, zero `any` across all tracked TypeScript files), ESLint `@typescript-eslint/no-explicit-any: error`, shared source-of-truth synced via `scripts/sync-shared.mjs` | Run `npm run typecheck` and `npm run lint` in every package |
+| **Documentation (`Documentation`)** | `README.md`, `STUDY.md`, `docs/DEMO_SCRIPT.md`, `docs/SCREENSHOTS.md`, `dashboards/gpudoctor-overview.json` | Included in repository root, `docs/`, and `dashboards/` |
+| **Public GitHub repo (`GitHub`)** | `https://github.com/truffle56/gpu-doctor` | Browse full commit history and CI workflow on GitHub |
+
+*(Not claimed here: Superset track is not used; demo video / YouTube link and final Moodle screenshots are prepared via `docs/DEMO_SCRIPT.md` and `docs/SCREENSHOTS.md` for recording and submission.)*
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Sources["Telemetry Sources"]
+        CSV["data/normal_test.csv (default replay)"]
+        SMI["nvidia-smi (--live, host only)"]
+    end
+
+    subgraph Server["telemetry-server (Node/TS :8787)"]
+        WS["WebSocket & /health server"]
+        FI["Per-client synthetic fault injector"]
+        WS --> FI
+    end
+
+    subgraph Shared["shared/src (single source of truth)"]
+        CORE["CSV parser, ops, faults, protocol, 4 ML detectors, pretrained weights"]
+    end
+
+    subgraph Browser["Grafana 11.6 in Browser (:3000)"]
+        DS["gpudoctor-stream-datasource (WS reconnect + ops + DataFrames)"]
+        P1["gpudoctor-live-panel"]
+        P2["gpudoctor-health-panel"]
+        P3["gpudoctor-ai-panel (TF.js CPU)"]
+        P4["gpudoctor-benchmark-panel"]
+        P5["gpudoctor-faultlog-panel"]
+        P6["gpudoctor-correlation-panel"]
+        P7["gpudoctor-efficiency-panel"]
+        DS --> P1
+        DS --> P2
+        DS --> P3
+        DS --> P4
+        DS --> P5
+        DS --> P6
+        DS --> P7
+    end
+
+    CSV --> WS
+    SMI --> WS
+    FI -- "JSON over ws://localhost:8787" --> DS
+    CORE -. "scripts/sync-shared.mjs (prebuild)" .-> Server
+    CORE -. "scripts/sync-shared.mjs (prebuild)" .-> Browser
+```
+
+---
+
+## Install & Run
+
+### 1. Run everything with Docker only (fresh clone)
 
 ```bash
+git clone https://github.com/truffle56/gpu-doctor
+cd gpu-doctor
 docker compose up --build -d
 ```
 
-- Grafana: `http://localhost:3000` (default login `admin` / `admin`)
-- Telemetry WebSocket server (replay of `data/normal_test.csv`): `ws://localhost:8787` (`GET http://localhost:8787/health`)
-- Provisioned dashboard: **GPU Doctor — RTX 2070 Overview** (`http://localhost:3000/d/gpudoctor-overview`)
+- **Grafana:** `http://localhost:3000` (login: `admin` / `admin`)
+- **Provisioned overview dashboard:** `http://localhost:3000/d/gpudoctor-overview` (also exported as importable JSON at [dashboards/gpudoctor-overview.json](dashboards/gpudoctor-overview.json))
+- **Telemetry server:** `ws://localhost:8787` (`GET http://localhost:8787/health`)
 
-### Live GPU mode (host only, requires NVIDIA GPU + `nvidia-smi`)
+### 2. Optional live NVIDIA GPU mode (host only)
+
+Stop the replay container (`docker compose stop telemetry-server`) and start the server on the host with an NVIDIA GPU:
 
 ```bash
 cd telemetry-server
-npm install
+npm ci
 npm run build
 npm run start:live -- --port 8787
 ```
 
----
-
-## Implemented Plugins (All 8 Plugins)
-
-| Plugin ID | Type | Description |
-|---|---|---|
-| `gpudoctor-stream-datasource` | Data source | WebSocket `stream` & `history` modes, moving average / downsample (`avg`/`min`/`max`) / rate-of-change operations, per-client synthetic fault injection, health check, exponential-backoff reconnect |
-| `gpudoctor-live-panel` | Panel | Multi-series SVG chart, hover crosshair & tooltip, drag-to-zoom, reset zoom, interactive legend toggles, threshold lines, raw vs. 0–100% scale |
-| `gpudoctor-health-panel` | Panel | Health gauge (0–100) with documented formula, decoded NVIDIA `clocks_event_reasons.active` bitmask, clickable sensor cards with sparklines, full/compact modes |
-| `gpudoctor-ai-panel` | Panel | Browser-side TensorFlow.js (CPU backend) 6-8-3-8-6 autoencoder, anomaly score timeline, threshold slider, per-sensor error bars, live retrain button with loss curve |
-| `gpudoctor-benchmark-panel` | Panel | Side-by-side comparison of all 4 detectors, leakage check badge, live **Run benchmark** button, **Export CSV** |
-| `gpudoctor-faultlog-panel` | Panel | Swimlane timeline and chronological log of synthetic injected faults and detector anomaly episodes |
-| `gpudoctor-correlation-panel` | Panel | Live Pearson correlation heatmap across GPU sensors (and optional 30 s temp slope) with pair inspection |
-| `gpudoctor-efficiency-panel` | Panel | Power (W) vs. utilisation (%) scatter plot with OLS linear trend (`R²`) and temperature/fault coloring |
-
----
-
-## Data & Domain Notes
-
-All recordings come from a **single NVIDIA RTX 2070 GPU** sampled at ~1 Hz via `nvidia-smi`.
-
-| Dataset | File | Valid rows | Skipped bad rows | Time range (local) | Low-load share (`util_pct < 50%`) | High-load share (`util_pct >= 50%`) |
-|---|---|---:|---:|---|---:|---:|
-| Training + Calibration | `data/normal_train.csv` | 1,213 | 0 | `2026/12/24 16:33:47.022` – `16:54:31.217` | **50.5%** (`613 / 1,213`) | **49.5%** (`600 / 1,213`) |
-| Evaluation (Test) | `data/normal_test.csv` | 2,735 | 1 | `2026/12/24 17:04:10.040` – `17:51:26.033` | **93.0%** (`2,543 / 2,735`) | **7.0%** (`192 / 2,735`) |
-
-Important caveats observed in the recordings:
-- **Distribution shift & recording length:** The test recording (`data/normal_test.csv`, 47 min, `2,735` valid rows) ran much longer than planned, mostly at low load (`93.0%` low-load `util_pct < 50%` vs. `50.5%` in `data/normal_train.csv`). Video playback is absent from `data/normal_train.csv` (which contains only desktop idle, sustained gaming, and cooldown); however, because the high/low-load split is defined strictly by utilisation (`util_pct >= 50%`) and no per-row activity labels were recorded, low-load false positives cannot be attributed to video playback — video playback is noted only as one possible cause, not an established finding.
-- **Sensor quirks preserved:** `fan_pct` exceeds 100 (up to 111) under load and briefly drops to `0` while hot; those rows are never clipped or rejected.
-- **Throttle bitmask:** `throttle_reasons` values `0x4` (SW Power Cap) and `0x4C` occur routinely during normal gaming on this GPU and are treated as informational status flags, never as anomaly or fault labels.
-- **Synthetic faults:** All evaluated faults (`power_spike`, `thermal_creep`, `fan_stall`, `power_temp_high_util_low`) are synthetic perturbations injected into `data/normal_test.csv`, not hardware failures.
-
----
-
-## AI & Evaluation Methodology
-
-- **Features (6):** `temp_c`, `util_pct`, `power_w`, `fan_pct`, `clock_mhz`, and causal 30 s temperature slope (`temp_slope_30s`). Normalised using training segments only.
-- **Train / calibration split (`data/normal_train.csv`):** 12 chronological blocks; blocks `[1, 6, 10]` (idle, gaming, cooldown; `303` rows total) are held out strictly outside training (`910` rows). A 30-sample boundary guard is dropped after every split cut so 30 s slopes and rolling windows never bridge across train/calibration boundaries.
-- **Identical threshold calibration:** Every detector's threshold is set to the **99th percentile** of its score on the held-out calibration blocks (`n = 213` guarded calibration samples):
-  - Static limits: `1.3895`
-  - Rolling z-score (60-sample causal window): `2.9011`
-  - Mahalanobis distance (regularised `6×6` inverse covariance): `7.3460`
-  - TensorFlow.js Autoencoder (`6-8-3-8-6`, CPU backend, `seed=2026`, `80` epochs): `0.720220`
-- **Zero-leakage verification:** `normal_test.csv` begins `579 s` after `normal_train.csv` ends; train, calibration, and test have zero shared timestamps; detectors receive only raw `TelemetrySample[]` and never see fault labels.
-
-### Reproducing All Numbers
+### 3. Reproducing training, benchmark, and tests
 
 ```bash
 cd shared
-npm install
-npm run train      # regenerates shared/src/ml/pretrained.ts (seed=2026)
-npm run benchmark  # regenerates shared/src/ml/benchmarkData.ts and data/benchmark_results.csv
-npm test           # runs unit tests for parser, operations, faults, detectors, metrics, and TF.js parity
+npm ci
+npm run train       # deterministic TF.js CPU training (seed=2026) -> shared/src/ml/pretrained.ts
+npm run benchmark   # leakage check + 4x10 seeded eval -> shared/src/ml/benchmarkData.ts & data/benchmark_results.csv
+npm run typecheck
+npm run lint
+npm test            # 46 unit tests (CSV, ops, faults, protocol, all 4 detectors, metrics, TF.js parity)
 ```
 
 ---
 
-## Evaluation Results
+## Implemented Plugins (All 8)
+
+| Plugin ID | Type | Purpose |
+|---|---|---|
+| `gpudoctor-stream-datasource` | Data source | WebSocket `stream` & `history` modes, operations (`none`, `moving_average`, `downsample`, `rate_of_change`), fault injection controls, health check, reconnect with exponential backoff |
+| `gpudoctor-live-panel` | Panel | Primary time-series chart: multiple series, hover crosshair & tooltip, drag-to-zoom, reset zoom, legend toggles, threshold lines, raw vs. 0–100% scale |
+| `gpudoctor-health-panel` | Panel | Health gauge (0–100) with documented formula, decoded NVIDIA `clocks_event_reasons.active` bitmask, clickable sensor cards with sparklines, full/compact modes |
+| `gpudoctor-ai-panel` | Panel | Browser-side TensorFlow.js (CPU backend) `6-8-3-8-6` autoencoder, anomaly score timeline, threshold slider, per-sensor error bars, live retrain button with loss curve |
+| `gpudoctor-benchmark-panel` | Panel | Detector comparison table across all 4 faults + overall, leakage check badge, live **Run benchmark** button, **Export CSV** |
+| `gpudoctor-faultlog-panel` | Panel | Swimlane timeline and chronological event log comparing synthetic injected faults against detector triggers |
+| `gpudoctor-correlation-panel` | Panel | Interactive 6×6 / 5×5 Pearson correlation heatmap with strongest-pairs list and cell inspection |
+| `gpudoctor-efficiency-panel` | Panel | Power (W) vs. utilisation (%) scatter plot with OLS linear fit (`slope`, `intercept`, `R²`), temperature/fault coloring, hover tooltip |
+
+---
+
+## Method & Data
+
+All recordings come from a **single NVIDIA RTX 2070 GPU** sampled at ~1 Hz via `nvidia-smi`.
+
+| Dataset | File | Valid rows | Bad rows skipped | Time range (local) | Low-load share (`util_pct < 50%`) | High-load share (`util_pct >= 50%`) |
+|---|---|---:|---:|---|---:|---:|
+| Training + Calibration | `data/normal_train.csv` | 1,213 | 0 | `2026/12/24 16:33:47.022` – `16:54:31.217` | **50.5%** (`613 / 1,213`) | **49.5%** (`600 / 1,213`) |
+| Evaluation (Test) | `data/normal_test.csv` | 2,735 | 1 | `2026/12/24 17:04:10.040` – `17:51:26.033` | **93.0%** (`2,543 / 2,735`) | **7.0%** (`192 / 2,735`) |
+
+- **6 Features (`shared/src/ml/features.ts`):** `temp_c`, `util_pct`, `power_w`, `fan_pct`, `clock_mhz`, and causal 30 s temperature slope (`temp_slope_30s`). Normalized using training segments only.
+- **Held-out calibration blocks (`shared/src/ml/split.ts`):** `data/normal_train.csv` is divided into 12 chronological blocks; blocks `[1, 6, 10]` (idle, gaming, cooldown; `303` rows) are held out strictly outside training (`910` rows). A 30-sample boundary guard is dropped at the start of every segment so 30 s slopes and rolling windows never cross split boundaries.
+- **4 Detectors, identical input & identical calibration (`shared/src/ml/detectors.ts`):**
+  1. **Static limits:** max normalized distance from training per-sensor midpoint/half-range (`p99 = 1.3895`).
+  2. **Rolling z-score:** causal 60-sample trailing z-score with `0.25 × trainStd` floor (`p99 = 2.9011`).
+  3. **Mahalanobis distance:** regularized `6×6` covariance inverse (`λ = 1e-3`) on normalized features (`p99 = 7.3460`).
+  4. **TensorFlow.js Autoencoder (`6-8-3-8-6`, CPU backend):** MSE reconstruction error (`seed=2026`, `80` epochs, Adam `lr=0.008`, `p99 = 0.720220`).
+- **Zero-leakage check (`verifyNoLeakage`):** `normal_test.csv` starts `579 s` after `normal_train.csv` ends; zero shared timestamps across train/cal/test; detectors never receive fault labels.
+
+---
+
+## Script-Generated Results
+
+All numbers below are produced directly by `cd shared && npm run benchmark` (saved to [data/benchmark_results.csv](data/benchmark_results.csv) and [shared/src/ml/benchmarkData.ts](shared/src/ml/benchmarkData.ts)). Nothing was retuned on `data/normal_test.csv`.
 
 ### 1. Synthetic Fault Detection (`data/normal_test.csv`, 2,735 valid rows, 10 seeded onsets per fault)
 
-Mean ± standard deviation across 10 seeded onsets (`seed=2026`, `intensity=1.0`, `duration=180` samples):
+Mean ± std across 10 seeded onsets (`seed=2026`, `intensity=1.0`, `duration=180` samples):
 
 | Fault | Detector | Precision | Recall | F1 | FPR | Time to Detection |
 |---|---|---|---|---|---|---|
@@ -118,8 +185,6 @@ Mean ± standard deviation across 10 seeded onsets (`seed=2026`, `intensity=1.0`
 
 ### 2. Clean-Test False Positive Rate by Load Regime (fixed cutoff: `util_pct >= 50%`)
 
-Evaluated on the unmodified, fault-free `data/normal_test.csv` (`192` high-load rows, `2,543` low-load rows):
-
 | Detector | High-load FPR (`util_pct >= 50%`) | Low-load FPR (`util_pct < 50%`) | Overall clean-test FPR |
 |---|---:|---:|---:|
 | Static limits | 0.00% (`0 / 192`) | 0.67% (`17 / 2,543`) | 0.62% (`17 / 2,735`) |
@@ -127,4 +192,13 @@ Evaluated on the unmodified, fault-free `data/normal_test.csv` (`192` high-load 
 | Mahalanobis distance | 0.00% (`0 / 192`) | 0.55% (`14 / 2,543`) | 0.51% (`14 / 2,735`) |
 | Autoencoder (6-8-3-8-6) | 0.00% (`0 / 192`) | 0.98% (`25 / 2,543`) | 0.91% (`25 / 2,735`) |
 
-**Key takeaway:** Every global detector (`Static limits`, `Mahalanobis`, `Autoencoder`) achieved `0.00%` FPR during high-load periods (`0 / 192`), and **all** of their clean-test false positives occurred during low-load periods (`util_pct < 50%`). Because the split is by utilisation only and no activity labels exist, those low-load false positives cannot be attributed to video playback — unrepresented low-load states (possibly including video playback, which is absent from training) are a plausible cause, not a confirmed finding. Meanwhile, `Rolling z-score` triggered most strongly during high-load transitions (`6.77%` high-load FPR, `3.58%` low-load FPR). Overall, classical **Mahalanobis distance** (`63.4%` F1, `0.51%` clean-test FPR, `40/40` detected) is substantially more effective than the small browser autoencoder (`3.5%` F1, `0.91%` clean-test FPR, `11/40` detected) on this dataset.
+---
+
+## Limitations & Honest Notes
+
+1. **Synthetic faults only:** All four fault types (`power_spike`, `thermal_creep`, `fan_stall`, `power_temp_high_util_low`) are hand-written synthetic perturbations injected into healthy telemetry — not recordings of real hardware failures.
+2. **Single GPU:** Both recordings come from one NVIDIA RTX 2070; thresholds and covariance structures would need re-fitting on another GPU model.
+3. **Test recording length & load shift:** `data/normal_test.csv` (`47 min`, `2,735` valid rows) ran much longer than planned, mostly at low load (`93.0%` low-load vs. `50.5%` in `data/normal_train.csv`). Video playback is absent from `data/normal_train.csv`; however, because the split is defined by utilisation only (`util_pct < 50%`) and no per-row activity labels exist, the low-load false positives **cannot** be attributed to video playback — video playback is a possible cause, not an established finding.
+4. **Why the autoencoder lost:** `normal_train.csv` contains only one gaming-to-idle cooldown transient. When held-out calibration block 10 captured that late cooldown dip, the 6-8-3-8-6 ReLU autoencoder's calibration MSE spiked to `1.16` (vs. `0.009` training loss), raising its 99th-percentile threshold to `0.7202` and blinding it to moderate faults. Regularized Mahalanobis distance needed far fewer parameters and exploited the strong linear coupling among GPU sensors cleanly.
+5. **Hardware sensor quirks preserved:** `fan_pct` exceeds 100 (up to 111) under load and briefly drops to `0` while hot (never clipped or rejected); `throttle_reasons` `0x4` and `0x4C` occur normally in gaming and are never treated as anomaly labels.
+6. **Additional study & demo material:** See [STUDY.md](STUDY.md), [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), and [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
