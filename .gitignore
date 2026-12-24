@@ -8,6 +8,10 @@ build/
 coverage/
 .nyc_output/
 
+# Generated copies of shared/src (scripts/sync-shared.mjs)
+plugins/*/src/shared/
+telemetry-server/src/shared/
+
 # Logs
 *.log
 npm-debug.log*
