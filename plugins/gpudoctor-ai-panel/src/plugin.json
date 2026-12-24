@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "panel",
+  "name": "GPU Doctor AI",
+  "id": "gpudoctor-ai-panel",
+  "info": {
+    "keywords": ["panel", "gpu", "ai", "autoencoder", "tfjs", "gpudoctor"],
+    "description": "Browser-side TensorFlow.js 6-8-3-8-6 autoencoder anomaly detection with live retraining",
+    "author": {
+      "name": "[YOUR FULL NAME]"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=11.0.0",
+    "plugins": []
+  }
+}
