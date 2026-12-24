@@ -46,6 +46,8 @@ Every panel has at least 2 real options, resize handling, light and dark theme s
 ## 5. Data contract
 CSV columns by position: timestamp, temp_c, util_pct, power_w, fan_pct, clock_mhz, throttle_reasons.
 Trim spaces. Handle `[N/A]`. Skip bad rows and count them.
+`fan_pct` can exceed 100 (up to 111) and briefly drops to 0 while hot. Do not reject or clip those rows.
+`throttle_reasons` is a hex bitmask; `0x4` and `0x4C` are common in normal gaming. A flag alone is not an anomaly label or a fault detection.
 Replay rewrites timestamps to the current time.
 
 Data source query options:
@@ -66,8 +68,8 @@ Detectors, all run on identical input:
 3. Mahalanobis distance (classical multivariate baseline)
 4. TensorFlow.js autoencoder, 6-8-3-8-6, CPU backend
 
-Data: `data/normal_train.csv` for training (last 20% for threshold calibration) and `data/normal_test.csv`, a separate session, for evaluation.
-Calibrate every detector's threshold the same way: 99th percentile of its score on the calibration split.
+Data: `data/normal_train.csv` for training, with held-out calibration blocks spread across idle, gaming and cooldown (kept out of training, not the last 20%), and `data/normal_test.csv`, a separate session, for evaluation.
+Calibrate every detector's threshold the same way: 99th percentile of its score on those held-out calibration blocks.
 Ship pre-trained weights made by a seeded script. The panel also has a live retrain button with a loss curve.
 
 Synthetic faults injected into test data: power spike, thermal creep, fan stall, power/temperature high while utilisation is low.

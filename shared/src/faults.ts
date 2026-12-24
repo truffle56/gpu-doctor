@@ -72,7 +72,7 @@ export function applyFault(
       out.temp_c = shift(sample.temp_c, ramp(p.thermalCreepCPerS, p.thermalCreepMaxC, t, i), LIMITS.tempMax);
       break;
     case 'fan_stall':
-      out.fan_pct = sample.fan_pct === null ? 0 : clamp(sample.fan_pct * (1 - i), 0, LIMITS.pctMax);
+      out.fan_pct = sample.fan_pct === null ? 0 : Math.max(0, sample.fan_pct * (1 - i));
       out.temp_c = shift(sample.temp_c, ramp(p.fanStallHeatCPerS, p.fanStallMaxC, t, i), LIMITS.tempMax);
       break;
     case 'power_temp_high_util_low':

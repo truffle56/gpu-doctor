@@ -50,6 +50,21 @@ describe('parseTelemetryLine', () => {
       },
     });
   });
+  it('preserves fan_pct > 100 (up to 111), brief 0 while hot, and 0x4C throttle bitmask', () => {
+    const highFan = parseTelemetryLine('2026/12/24 16:41:05.328, 73, 84, 152.69, 111, 1890, 0x000000000000004C');
+    expect(highFan.ok).toBe(true);
+    if (highFan.ok) {
+      expect(highFan.sample.fan_pct).toBe(111);
+      expect(highFan.sample.throttle_reasons).toBe(0x4c);
+    }
+    const zeroFanHot = parseTelemetryLine('2026/12/24 16:41:06.328, 75, 80, 150.00, 0, 1860, 0x0000000000000004');
+    expect(zeroFanHot.ok).toBe(true);
+    if (zeroFanHot.ok) {
+      expect(zeroFanHot.sample.fan_pct).toBe(0);
+      expect(zeroFanHot.sample.temp_c).toBe(75);
+      expect(zeroFanHot.sample.throttle_reasons).toBe(0x4);
+    }
+  });
   it('rejects rows with the wrong number of columns', () => {
     const r = parseTelemetryLine('2026/12/24 16:33:47.022, 55, 1');
     expect(r.ok).toBe(false);
