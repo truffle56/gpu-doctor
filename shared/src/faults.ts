@@ -28,7 +28,7 @@ export const FAULT_PARAMS = {
   phantomMaxC: 15,
 } as const;
 
-const LIMITS = { tempMax: 120, pctMax: 100, powerMax: 300 } as const;
+const LIMITS = { tempMax: 120, powerMax: 300 } as const;
 
 export function isFaultType(value: unknown): value is FaultType {
   return typeof value === 'string' && (FAULT_TYPES as readonly string[]).includes(value);
