@@ -3,44 +3,33 @@ import * as path from 'node:path';
 import { parseTelemetryCsv, TelemetrySample } from './shared';
 
 export const TEST_RECORDING = 'normal_test.csv';
-/** Placeholder used only while normal_test.csv has not been recorded yet. Not for evaluation. */
-export const TEMP_RECORDING = 'TEMP_normal_test_placeholder.csv';
 
 export interface Recording {
   path: string;
   name: string;
   samples: TelemetrySample[];
   badRows: number;
-  temporary: boolean;
 }
 
-export function resolveRecordingPath(file: string | null, dataDir: string): { path: string; temporary: boolean } {
-  if (file) {
-    return { path: path.resolve(file), temporary: path.basename(file).startsWith('TEMP_') };
-  }
-  const test = path.resolve(dataDir, TEST_RECORDING);
-  if (fs.existsSync(test)) {
-    return { path: test, temporary: false };
-  }
-  return { path: path.resolve(dataDir, TEMP_RECORDING), temporary: true };
+export function resolveRecordingPath(file: string | null, dataDir: string): string {
+  return file ? path.resolve(file) : path.resolve(dataDir, TEST_RECORDING);
 }
 
 export function loadRecording(file: string | null, dataDir: string): Recording {
   const resolved = resolveRecordingPath(file, dataDir);
-  if (!fs.existsSync(resolved.path)) {
-    throw new Error(`Recording not found: ${resolved.path}`);
+  if (!fs.existsSync(resolved)) {
+    throw new Error(`Recording not found: ${resolved}`);
   }
-  const parsed = parseTelemetryCsv(fs.readFileSync(resolved.path, 'utf8'));
+  const parsed = parseTelemetryCsv(fs.readFileSync(resolved, 'utf8'));
   if (parsed.samples.length === 0) {
-    throw new Error(`Recording ${resolved.path} has no valid rows (${parsed.badRows} bad rows)`);
+    throw new Error(`Recording ${resolved} has no valid rows (${parsed.badRows} bad rows)`);
   }
   const samples = parsed.samples.slice().sort((a, b) => a.timestamp - b.timestamp);
   return {
-    path: resolved.path,
-    name: path.basename(resolved.path),
+    path: resolved,
+    name: path.basename(resolved),
     samples,
     badRows: parsed.badRows,
-    temporary: resolved.temporary,
   };
 }
 

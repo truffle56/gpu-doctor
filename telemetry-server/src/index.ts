@@ -1,6 +1,6 @@
 import * as path from 'node:path';
 import { parseArgs, USAGE } from './args';
-import { loadRecording, Recording, TEMP_RECORDING, TEST_RECORDING } from './recording';
+import { loadRecording, Recording } from './recording';
 import { createTelemetryServer } from './server';
 import { LiveSource } from './sources/liveSource';
 import { ReplaySource } from './sources/replaySource';
@@ -21,9 +21,6 @@ async function main(): Promise<void> {
   try {
     recording = loadRecording(args.file, args.dataDir);
     console.log(`[recording] ${recording.path}: ${recording.samples.length} rows, ${recording.badRows} bad rows skipped`);
-    if (recording.temporary) {
-      console.warn(`[recording] WARNING: ${TEST_RECORDING} is missing; using temporary placeholder ${TEMP_RECORDING}. Not for evaluation.`);
-    }
   } catch (err) {
     if (!args.live) {
       throw err;

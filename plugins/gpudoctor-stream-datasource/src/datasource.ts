@@ -100,7 +100,7 @@ export class StreamDataSource extends DataSourceApi<StreamQuery, StreamOptions> 
           }
           const data = [
             buildTimeSeriesFrame(q, m.samples, m.injected),
-            buildSummaryFrame(q, m.samples, m.info.badRows, m.info.recording, m.info.temporaryRecording),
+            buildSummaryFrame(q, m.samples, m.info.badRows, m.info.recording),
           ];
           subscriber.next({ state: LoadingState.Done, data });
           subscriber.complete();
@@ -131,10 +131,9 @@ export class StreamDataSource extends DataSourceApi<StreamQuery, StreamOptions> 
       const recording = i.recording
         ? `history recording ${i.recording} (${i.recordingRows} rows, ${i.badRows} bad rows skipped)`
         : 'no history recording';
-      const warning = i.temporaryRecording ? ' WARNING: normal_test.csv is missing, a temporary placeholder is in use.' : '';
       return {
         status: 'success',
-        message: `Connected to ${this.url}: ${i.mode} mode from ${i.source}, ${recording}.${warning}`,
+        message: `Connected to ${this.url}: ${i.mode} mode from ${i.source}, ${recording}.`,
       };
     } catch (err) {
       return { status: 'error', message: errorMessage(err) };

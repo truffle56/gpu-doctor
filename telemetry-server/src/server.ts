@@ -42,7 +42,6 @@ export function createTelemetryServer(opts: ServerOptions): TelemetryServer {
     recording: opts.recording?.name ?? null,
     recordingRows: opts.recording?.samples.length ?? 0,
     badRows: (opts.recording?.badRows ?? 0) + opts.source.badRows(),
-    temporaryRecording: opts.recording?.temporary ?? false,
     intervalMs: opts.intervalMs,
   });
 

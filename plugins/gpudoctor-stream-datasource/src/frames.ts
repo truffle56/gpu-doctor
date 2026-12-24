@@ -59,8 +59,7 @@ export function buildSummaryFrame(
   q: NormalizedQuery,
   samples: TelemetrySample[],
   badRows: number,
-  recording: string | null,
-  temporary: boolean
+  recording: string | null
 ): DataFrame {
   const keys = q.metrics.filter((k) => k !== 'throttle_reasons');
   const stats = keys.map((key) => {
@@ -78,9 +77,6 @@ export function buildSummaryFrame(
   const notices: Array<{ severity: 'info' | 'warning'; text: string }> = [
     { severity: 'info', text: `${badRows} bad CSV rows were skipped in ${recording ?? 'the recording'}.` },
   ];
-  if (temporary) {
-    notices.push({ severity: 'warning', text: 'normal_test.csv is missing: history uses a temporary placeholder copy.' });
-  }
   return createDataFrame({
     refId: q.refId,
     name: 'Summary',

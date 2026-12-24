@@ -11,8 +11,6 @@ export interface ServerInfo {
   recording: string | null;
   recordingRows: number;
   badRows: number;
-  /** True when normal_test.csv was missing and a temporary placeholder is used. */
-  temporaryRecording: boolean;
   intervalMs: number;
 }
 
@@ -60,7 +58,6 @@ function isServerInfo(value: unknown): value is ServerInfo {
     (value.recording === null || typeof value.recording === 'string') &&
     typeof value.recordingRows === 'number' &&
     typeof value.badRows === 'number' &&
-    typeof value.temporaryRecording === 'boolean' &&
     typeof value.intervalMs === 'number'
   );
 }

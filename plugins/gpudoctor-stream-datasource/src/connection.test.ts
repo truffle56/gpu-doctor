@@ -79,7 +79,7 @@ describe('requestOnce', () => {
     const socket = new FakeSocket();
     const p = requestOnce('ws://test', { type: 'ping', id: '1' }, isPong, 1000, () => socket);
     socket.onopen?.();
-    const info = { mode: 'replay', source: 'x.csv', recording: 'x.csv', recordingRows: 1, badRows: 0, temporaryRecording: false, intervalMs: 1000 };
+    const info = { mode: 'replay', source: 'x.csv', recording: 'x.csv', recordingRows: 1, badRows: 0, intervalMs: 1000 };
     socket.onmessage?.(JSON.stringify({ type: 'pong', id: '1', info }));
     await expect(p).resolves.toMatchObject({ type: 'pong', id: '1' });
     expect(socket.sent).toEqual(['{"type":"ping","id":"1"}']);
