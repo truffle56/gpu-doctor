@@ -15,6 +15,37 @@ export const DEFAULT_BENCHMARK_ONSETS = 10;
 export const DEFAULT_BENCHMARK_INTENSITY = 1.0;
 export const DEFAULT_BENCHMARK_DURATION_SAMPLES = 180;
 export const DEFAULT_BENCHMARK_WARMUP_SAMPLES = 60;
+/** Fixed utilisation cutoff separating low-load (< 50%) from high-load (>= 50%) periods. */
+export const LOAD_UTIL_CUTOFF_PCT = 50;
+
+export interface LoadShareStats {
+  utilCutoffPct: number;
+  totalRows: number;
+  lowLoadRows: number;
+  highLoadRows: number;
+  lowLoadShare: number;
+  highLoadShare: number;
+}
+
+export interface DetectorRegimeFpr {
+  detector: DetectorId;
+  overallFp: number;
+  overallTotal: number;
+  overallFpr: number;
+  highLoadFp: number;
+  highLoadTotal: number;
+  highLoadFpr: number;
+  lowLoadFp: number;
+  lowLoadTotal: number;
+  lowLoadFpr: number;
+}
+
+export interface RegimeFprReport {
+  utilCutoffPct: number;
+  trainLoad: LoadShareStats;
+  testLoad: LoadShareStats;
+  detectors: DetectorRegimeFpr[];
+}
 
 export interface BenchmarkConfig {
   seed: number;
@@ -185,4 +216,78 @@ export function benchmarkToCsv(report: BenchmarkReport): string {
   });
 
   return [header, ...lines].join('\n') + '\n';
+}
+
+export function computeLoadShare(
+  samples: readonly TelemetrySample[],
+  utilCutoffPct = LOAD_UTIL_CUTOFF_PCT
+): LoadShareStats {
+  let lowLoadRows = 0;
+  let highLoadRows = 0;
+  for (const s of samples) {
+    if (s.util_pct !== null && s.util_pct >= utilCutoffPct) {
+      highLoadRows += 1;
+    } else {
+      lowLoadRows += 1;
+    }
+  }
+  const totalRows = samples.length;
+  return {
+    utilCutoffPct,
+    totalRows,
+    lowLoadRows,
+    highLoadRows,
+    lowLoadShare: totalRows > 0 ? lowLoadRows / totalRows : 0,
+    highLoadShare: totalRows > 0 ? highLoadRows / totalRows : 0,
+  };
+}
+
+/**
+ * Evaluates false positive rates on the unmodified (fault-free) test session,
+ * split into high-load (util_pct >= cutoff) and low-load (util_pct < cutoff) periods.
+ */
+export function computeRegimeFpr(
+  trainSamples: readonly TelemetrySample[],
+  testSamples: readonly TelemetrySample[],
+  bundle: DetectorBundle,
+  utilCutoffPct = LOAD_UTIL_CUTOFF_PCT
+): RegimeFprReport {
+  const outputs = runAllDetectors(testSamples, bundle);
+  const isHigh = testSamples.map((s) => s.util_pct !== null && s.util_pct >= utilCutoffPct);
+  const highLoadTotal = isHigh.filter(Boolean).length;
+  const lowLoadTotal = testSamples.length - highLoadTotal;
+
+  const detectors: DetectorRegimeFpr[] = DETECTOR_IDS.map((det) => {
+    const preds = outputs[det].predictions;
+    let highLoadFp = 0;
+    let lowLoadFp = 0;
+    for (let i = 0; i < preds.length; i++) {
+      if (!preds[i]) continue;
+      if (isHigh[i]) {
+        highLoadFp += 1;
+      } else {
+        lowLoadFp += 1;
+      }
+    }
+    const overallFp = highLoadFp + lowLoadFp;
+    return {
+      detector: det,
+      overallFp,
+      overallTotal: preds.length,
+      overallFpr: preds.length > 0 ? overallFp / preds.length : 0,
+      highLoadFp,
+      highLoadTotal,
+      highLoadFpr: highLoadTotal > 0 ? highLoadFp / highLoadTotal : 0,
+      lowLoadFp,
+      lowLoadTotal,
+      lowLoadFpr: lowLoadTotal > 0 ? lowLoadFp / lowLoadTotal : 0,
+    };
+  });
+
+  return {
+    utilCutoffPct,
+    trainLoad: computeLoadShare(trainSamples, utilCutoffPct),
+    testLoad: computeLoadShare(testSamples, utilCutoffPct),
+    detectors,
+  };
 }

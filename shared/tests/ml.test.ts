@@ -2,6 +2,7 @@ import * as tf from '@tensorflow/tfjs';
 import {
   benchmarkToCsv,
   computeDetectionMetrics,
+  computeRegimeFpr,
   DenseLayerWeights,
   DetectorBundle,
   extractFeatures,
@@ -296,5 +297,14 @@ describe('metrics & benchmark', () => {
 
     const csv = benchmarkToCsv(r1);
     expect(csv.trim().split('\n')).toHaveLength(1 + 20);
+
+    const regime = computeRegimeFpr(train, test, bundle, 50);
+    expect(regime.utilCutoffPct).toBe(50);
+    expect(regime.testLoad.lowLoadRows + regime.testLoad.highLoadRows).toBe(test.length);
+    expect(regime.detectors).toHaveLength(4);
+    for (const d of regime.detectors) {
+      expect(d.highLoadTotal + d.lowLoadTotal).toBe(test.length);
+      expect(d.highLoadFp + d.lowLoadFp).toBe(d.overallFp);
+    }
   });
 });
