@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  shared-and-server:
+    name: Shared & Telemetry Server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            shared/package-lock.json
+            telemetry-server/package-lock.json
+
+      - name: Verify shared
+        working-directory: shared
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Verify telemetry-server
+        working-directory: telemetry-server
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run lint
+          npm run build
+
+  plugins:
+    name: Plugin (${{ matrix.plugin }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin:
+          - gpudoctor-stream-datasource
+          - gpudoctor-live-panel
+          - gpudoctor-health-panel
+          - gpudoctor-ai-panel
+          - gpudoctor-benchmark-panel
+          - gpudoctor-faultlog-panel
+          - gpudoctor-correlation-panel
+          - gpudoctor-efficiency-panel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: plugins/${{ matrix.plugin }}/package-lock.json
+
+      - name: Install, typecheck, lint, test, build
+        working-directory: plugins/${{ matrix.plugin }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build
+
+  docker:
+    name: Docker Compose Build
+    runs-on: ubuntu-latest
+    needs: [shared-and-server, plugins]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose config and build images
+        run: |
+          docker compose config --quiet
+          docker compose build
