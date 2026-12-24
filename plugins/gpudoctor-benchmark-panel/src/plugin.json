@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "panel",
+  "name": "GPU Doctor Benchmark",
+  "id": "gpudoctor-benchmark-panel",
+  "info": {
+    "keywords": ["panel", "gpu", "benchmark", "evaluation", "gpudoctor"],
+    "description": "Side-by-side comparison of all 4 anomaly detectors with Run button and CSV export",
+    "author": {
+      "name": "[YOUR FULL NAME]"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=11.0.0",
+    "plugins": []
+  }
+}
