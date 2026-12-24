@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "panel",
+  "name": "GPU Doctor Health",
+  "id": "gpudoctor-health-panel",
+  "info": {
+    "keywords": ["panel", "gpu", "health", "throttle", "gpudoctor"],
+    "description": "GPU health gauge, decoded throttle reasons, and clickable sensor cards",
+    "author": {
+      "name": "[YOUR FULL NAME]"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=11.0.0",
+    "plugins": []
+  }
+}
