@@ -9,6 +9,9 @@ const targets = [
   'plugins/gpudoctor-stream-datasource/src/shared',
   'plugins/gpudoctor-ai-panel/src/shared',
   'plugins/gpudoctor-benchmark-panel/src/shared',
+  'plugins/gpudoctor-faultlog-panel/src/shared',
+  'plugins/gpudoctor-correlation-panel/src/shared',
+  'plugins/gpudoctor-efficiency-panel/src/shared',
   'telemetry-server/src/shared',
 ];
 
