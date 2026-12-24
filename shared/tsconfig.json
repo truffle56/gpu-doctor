@@ -4,7 +4,7 @@
     "module": "commonjs",
     "moduleResolution": "node10",
     "lib": ["ES2022"],
-    "types": ["jest"],
+    "types": ["jest", "node"],
     "strict": true,
     "noImplicitAny": true,
     "noUnusedLocals": true,

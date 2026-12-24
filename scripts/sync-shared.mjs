@@ -5,7 +5,12 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = join(root, 'shared', 'src');
-const targets = ['plugins/gpudoctor-stream-datasource/src/shared', 'telemetry-server/src/shared'];
+const targets = [
+  'plugins/gpudoctor-stream-datasource/src/shared',
+  'plugins/gpudoctor-ai-panel/src/shared',
+  'plugins/gpudoctor-benchmark-panel/src/shared',
+  'telemetry-server/src/shared',
+];
 
 if (!existsSync(source)) {
   console.error(`sync-shared: missing ${source}`);
